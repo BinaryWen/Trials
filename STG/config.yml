@@ -1,0 +1,149 @@
+---
+# STG 配置（YAML）
+DESIGN:
+  width: 1920
+  height: 1080
+
+CONFIG:
+  window_width: 1920
+  window_height: 1080
+  player:
+    radius: 10
+    speed: 15
+    slow_speed: 6
+    power_level : 5
+    x: 0
+    y: 0
+    hp: 9
+    death_reaction_ticks: 8  # 玩家被弹后可按炸弹规避的反应时间（tick=1/60s），较大值更宽容；若不配置则使用 death_reaction_seconds
+    # 自机发射设置（按住 Z 持续发射）
+    death_reaction_seconds: 0.14  # 备用配置：玩家被弹后可按炸弹规避的反应时间（秒），较大值更宽容；仅在未配置 death_reaction_ticks 时使用
+    shoot:
+      enabled: true
+      fire_rate_ticks: 6    # 每隔多少 tick 发射一颗（tick=1/60s），较小值为高频
+      bullet_speed: 12      # 子弹速度（像素/tick）
+      bullet_radius: 4
+      bullet_color: [180, 180, 255, 180]  # RGBA（高透明）若渲染不支持 alpha 仅用 RGB
+      damage: 1
+    # grace 判定相关（合并到自机配置）
+    grace_enabled: true
+    grace_margin_percent: 6  # 相对于自机半径的扩展百分比（0.05 表示 +5%）
+    grace_score: 50
+    grace_draw_enabled: true
+    grace_display_time: 0.5
+    grace_color: [200, 255, 200]
+    power_level: 5  # 新增：玩家最低等级（影响玩家子弹数量）
+    bomb_count: 9  # 玩家炸弹次数，按键X使用并在使用后减少
+    # 炸弹参数：初始半径占比（相对于 game area 的最小边），移动速度（像素/tick），
+    # 每次碰撞缩小比例，以及每多少 tick 造成1点伤害
+    bomb_init_radius_ratio: 0.5
+    bomb_speed: 8
+    bomb_shrink_percent: 0.01
+    bomb_damage_interval_ticks: 1
+  enemy:
+    x: 0
+    y: 750
+    radius: 70
+    color: [255, 0, 255]
+  bullet:
+    radius: 24
+    speed: 12
+    color: [255, 255, 255]
+  sp_time: 20
+  sp1:
+    sub_enemy_radius: 150
+    sub_enemy_count: 8
+    rotate_speed: 0.1
+    fire_rate: 2
+    bullet_radius: 3
+    duration: 90
+    hp: 360
+  sp2:
+    fire_angle: 30
+    fire_count: 12
+    spawn_rate: 15
+    duration: 360
+    hp: 900
+    # 阶段切换依据：'time' 或 'hp'
+    phase_by: hp
+    # 多阶段攻击模式（示例）：各模式可启用/禁用并覆盖发射参数与子弹数据
+    # - enabled: 是否启用该模式
+    # - type: 模式类型（1: 敌机周围环形生成子机；2: 上三分区随机生成（原行为）；3: 屏幕两侧下半部左右同时生成）
+    # - spawn_rate: 模式触发周期（以 tick 为单位，和上面 spawn_rate 含义相同）
+    # - spawn_radius: 子机生成半径（像素），对于 type=1 表示围绕敌机的圈半径，对于 type=2/3 可作为起始子弹圆环半径
+    # - fire_count/fire_angle: 发射粒数与角度步长（覆盖上层 sp2 设置）
+    # - bullet_radius/bullet_speed/bullet_color: 子弹属性覆盖
+    modes:
+      mode1:
+        enabled: true
+        type: 1
+        spawn_rate: 30
+        bullet_shape: ellipse
+        spawn_radius: 120
+        spawn_count: 1
+        fire_count: 12
+        fire_angle: 30
+        bullet_radius: 7
+        bullet_color: [255, 0, 255]
+        bullet_shape: ellipse
+        bullet_axes: [25, 25] # major, minor
+        bullet_speed: 2
+        bullet_color: [255, 0, 0]
+      mode2:
+        enabled: true
+        type: 2
+        spawn_rate: 60
+        spawn_radius: 50
+        fire_count: 18
+        fire_angle: 20
+        bullet_color: [255, 0, 255]
+        bullet_shape: ellipse
+        bullet_axes: [25, 25] # major, minor
+        bullet_speed: 2.5
+      mode3:
+        enabled: true
+        type: 3
+        spawn_rate: 60
+        pairs: 1
+        spawn_radius: 190
+        fire_count: 32
+        fire_angle: 12
+        bullet_color: [0, 0, 255]
+        bullet_shape: ellipse
+        bullet_axes: [25, 25] # major, minor
+        bullet_speed: 3
+      mode4:
+        enabled: true
+        bullet_shape: ellipse
+        bullet_axes: [50, 20] # major, mino
+        type: 4
+        spawn_rate: 12
+        spawn_radius: 90
+        fire_count: 24
+        fire_angle: 15
+        bullet_color: [153, 153, 255]
+        bullet_speed: 5
+
+
+  # 音频设置：全局 SFX 音量（0.0 - 1.0）
+  audio:
+    vol: 1.5
+    BGM_volume: 1
+    sfx_volume: 0.5
+    graze_volume: 2.2
+    shoot_volume: 1.0
+    bomb_volume: 1.5
+    pldead_volume: 0.9
+    countdown_volume: 2.5
+    # 发射音 tan00 专用设置
+    tan_volume: 0.2        # 发射音基础音量（0.0 - 1.0），比其它音效小以免刺耳
+    tan_play_chance: 0.35  # 每次触发发射音的概率（0.0 - 1.0），用于降低播放频率
+    # 可选：指定 tan 使用的独立通道索引（若不配置，代码会默认选择）
+    tan_channel: [9,10,11,12,13,14]
+
+# 全局布局/缩放相关常量
+SIZE_MULT: 1.6
+TASKBAR_MARGIN: 40
+WINDOW_SCALE: 0.75
+FRAME_MARGIN: 20
+UI_MARGIN: 20
